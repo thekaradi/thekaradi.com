@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KARADI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Space Grotesk",system-ui,sans-serif;color:#fff}
+body{box-sizing:border-box;padding:8vh 8vw 8vh 3vw;display:flex;justify-content:flex-start;align-items:flex-end}
+.k{font-weight:700;color:#fff;font-size:33.333vh;line-height:.7;margin:0;text-box:trim-both cap alphabetic;display:flex;align-items:flex-start}
+.shop{position:fixed;top:max(4vh,env(safe-area-inset-top,0px));right:3vw;font-weight:700;font-size:16px;text-transform:uppercase;color:#fff;text-decoration:none;padding:12px 26px;border:none;border-radius:99px;transition:background .2s,color .2s}
+.shop:hover,.shop:focus-visible{background:#fff;color:#000;outline:none}
+#shopview,#adm{display:none;padding:max(4vh,env(safe-area-inset-top,0px)) 3vw 8vh}
+html.s .k,html.s .shop,html.a .k,html.a .shop{display:none}
+html.s #shopview,html.a #adm{display:block}
+html.s,html.s body,html.a,html.a body{overflow:auto;height:auto;min-height:100%}
+html.s body,html.a body{display:block;padding:0}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4vh}
+.sh a{color:#fff;text-decoration:none;font-weight:700;text-transform:uppercase}
+.sh h2{margin:0;font-size:clamp(40px,8vw,96px);line-height:1;text-transform:uppercase}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(192px,1fr));gap:12px}
+.b{aspect-ratio:1;background:var(--c,#111);padding:15px;display:flex;flex-direction:column;justify-content:space-between;color:var(--t,#000);text-decoration:none;transition:background .6s,color .6s}
+.b:hover{background:#fff;color:#000}
+.b small{font-weight:700;letter-spacing:.08em;opacity:.6;font-size:11px}
+.b strong{font-size:14px;line-height:1.1;display:block;margin-bottom:6px}
+.b span{font-weight:700;font-size:14px}
+.b.h strong{font-size:22px;margin:0}
+#adm{max-width:640px}
+#adm h3{margin:28px 0 10px;text-transform:uppercase;font-size:14px;letter-spacing:.08em;opacity:.7}
+#adm input,#adm select{font:inherit;color:#fff;background:#111;border:1px solid #333;border-radius:10px;padding:12px;width:100%;box-sizing:border-box;margin-bottom:8px}
+#adm button{font:inherit;font-weight:700;cursor:pointer;background:#fff;color:#000;border:0;border-radius:99px;padding:12px 24px;margin:4px 8px 4px 0}
+#adm button.x{background:#222;color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #222}
+#msg{margin-top:14px;min-height:1.2em;opacity:.8}
+</style>
+</head>
+<body>
+<a class="shop" href="#shop">Drop</a>
+<h1 class="k" id="l">K</h1>
+<main id="shopview">
+<div class="sh"><a href="#">← Back</a><h2>Drop</h2></div>
+<div class="g" id="g"></div>
+</main>
+<script>
+var drops=[];
+var $=function(i){return document.getElementById(i)};
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function grid(){var g=$("g");g.innerHTML="";
+ if(!drops.length){var h=mk("div","b h");h.appendChild(mk("small","",""));var d=mk("div");d.appendChild(mk("strong","","Hibernating"));h.appendChild(d);g.appendChild(h)}
+ drops.forEach(function(x){var ok=/^https:\/\//.test(x.link||""),b=mk(ok?"a":"div","b");if(ok){b.href=x.link;b.target="_blank";b.rel="noopener"}
+  b.appendChild(mk("small","",x.type));var d=mk("div");d.appendChild(mk("strong","",x.title));d.appendChild(mk("span","",x.price||""));b.appendChild(d);g.appendChild(b)});
+ paint()}
+function rgb(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))}return[f(0),f(8),f(4)]}
+function lum(c){var w=[.2126,.7152,.0722];return c.reduce(function(s,v,i){return s+w[i]*(v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4))},0)}
+function paint(){document.querySelectorAll(".b").forEach(function(b){var h=Math.random()*360,T=lum(rgb(h,100,33)),up=[],dn=[],k;
+ for(k=3;k<=96;k++){var B=lum(rgb(h,100,k)),c=(Math.max(B,T)+.05)/(Math.min(B,T)+.05);if(c>=4.5)(k>33?up:dn).push(k)}
+ up=up.slice(0,Math.ceil(up.length/2));dn=dn.slice(Math.floor(dn.length/2));
+ var pool=up.length?(dn.length&&Math.random()<.3?dn:up):dn,l=pool[Math.floor(Math.random()*pool.length)];
+ b.style.setProperty("--c","hsl("+Math.round(h)+",100%,"+l+"%)");b.style.setProperty("--t","hsl("+Math.round(h)+",100%,33%)")})}
+function r(){document.documentElement.classList.toggle("s",location.hash==="#shop");scrollTo(0,0)}
+addEventListener("hashchange",r);r();grid();
+fetch("drops.json",{cache:"no-store"}).then(function(x){return x.json()}).then(function(j){drops=j.drops||[];grid()}).catch(function(){});
+setInterval(paint,3000);
+var w="KARADI.",i=0,el=$("l");
+setInterval(function(){i=(i+1)%w.length;el.textContent=w[i]},480);
+</script>
+</body>
+</html>
