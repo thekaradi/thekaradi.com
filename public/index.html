@@ -3,21 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KARasADI</title>
+<title>KARADI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
 <style>
+:root{--accent:#77ee77}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Space Grotesk",system-ui,sans-serif;color:#fff}
 body{box-sizing:border-box;padding:8vh 8vw 8vh 3vw;display:flex;justify-content:flex-start;align-items:flex-end}
 .k{font-weight:700;color:#fff;font-size:33.333vh;line-height:.7;margin:0;text-box:trim-both cap alphabetic;display:flex;align-items:flex-start}
-.shop{position:fixed;top:max(4vh,env(safe-area-inset-top,0px));right:3vw;font-weight:700;font-size:16px;text-transform:uppercase;color:#fff;text-decoration:none;padding:12px 26px;border:none;border-radius:99px;transition:background .2s,color .2s}
+.nav{position:fixed;top:max(4vh,env(safe-area-inset-top,0px));right:3vw;display:flex;gap:4px}
+.shop{font-weight:700;font-size:16px;text-transform:uppercase;color:#fff;text-decoration:none;padding:12px 26px;border:none;border-radius:99px;transition:background .2s,color .2s}
 .shop:hover,.shop:focus-visible{background:#fff;color:#000;outline:none}
-#shopview,#adm{display:none;padding:max(4vh,env(safe-area-inset-top,0px)) 3vw 8vh}
-html.s .k,html.s .shop,html.a .k,html.a .shop{display:none}
-html.s #shopview,html.a #adm{display:block}
-html.s,html.s body,html.a,html.a body{overflow:auto;height:auto;min-height:100%}
-html.s body,html.a body{display:block;padding:0}
+#shopview,#audioview{display:none;padding:max(4vh,env(safe-area-inset-top,0px)) 3vw 8vh}
+html.s .k,html.s .nav,html.u .k,html.u .nav{display:none}
+html.s #shopview,html.u #audioview{display:block}
+html.s,html.s body,html.u,html.u body{overflow:auto;height:auto;min-height:100%}
+html.s body,html.u body{display:block;padding:0}
 .sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4vh}
 .sh a{color:#fff;text-decoration:none;font-weight:700;text-transform:uppercase}
 .sh h2{margin:0;font-size:clamp(40px,8vw,96px);line-height:1;text-transform:uppercase}
@@ -35,34 +37,54 @@ html.s body,html.a body{display:block;padding:0}
 #adm button.x{background:#222;color:#fff}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #222}
 #msg{margin-top:14px;min-height:1.2em;opacity:.8}
+.au{display:grid;gap:12px;max-width:720px}
+.ac{background:#141414;color:#fff;padding:20px;border-radius:8px;display:flex;flex-direction:column;gap:14px}
+.ac h3{margin:0;font-size:22px}
+.ac iframe,.ph{width:100%;height:120px;border:0;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;box-sizing:border-box}
+.dl{align-self:flex-start;font-weight:700;font-size:14px;padding:10px 22px;border-radius:99px;background:var(--accent);color:#000;text-decoration:none;text-transform:uppercase}
+.dl.off{cursor:default}
+.b.pg{aspect-ratio:auto;grid-column:1/-1;min-height:192px}
+.b.pg strong{font-size:clamp(40px,8vw,96px);line-height:1;text-transform:uppercase;margin:0}
 </style>
 </head>
 <body>
-<a class="shop" href="#shop">Drop</a>
+<nav class="nav"><a class="shop" href="#shop">Drops</a></nav>
 <h1 class="k" id="l">K</h1>
 <main id="shopview">
-<div class="sh"><a href="#">← Back</a><h2>Drop</h2></div>
-<div class="g" id="g"></div>
+<div class="sh"><a href="#">← Back</a><h2>Drops</h2></div>
+<div class="g" id="g"><a class="b pg" href="#audio"><small>PAGE</small><div><strong>Audio</strong></div></a></div>
+</main>
+<main id="audioview">
+<div class="sh"><a href="#shop">← Drops</a><h2>Audio</h2></div>
+<div class="au" id="au"></div>
 </main>
 <script>
 var drops=[];
 var $=function(i){return document.getElementById(i)};
 function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function grid(){var g=$("g");g.innerHTML="";
- if(!drops.length){var h=mk("div","b h");h.appendChild(mk("small","",""));var d=mk("div");d.appendChild(mk("strong","","Hibernating"));h.appendChild(d);g.appendChild(h)}
  drops.forEach(function(x){var ok=/^https:\/\//.test(x.link||""),b=mk(ok?"a":"div","b");if(ok){b.href=x.link;b.target="_blank";b.rel="noopener"}
   b.appendChild(mk("small","",x.type));var d=mk("div");d.appendChild(mk("strong","",x.title));d.appendChild(mk("span","",x.price||""));b.appendChild(d);g.appendChild(b)});
  paint()}
 function rgb(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))}return[f(0),f(8),f(4)]}
 function lum(c){var w=[.2126,.7152,.0722];return c.reduce(function(s,v,i){return s+w[i]*(v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4))},0)}
-function paint(){document.querySelectorAll(".b").forEach(function(b){var h=Math.random()*360,T=lum(rgb(h,100,33)),up=[],dn=[],k;
+function color(b){var h=Math.random()*360,T=lum(rgb(h,100,33)),up=[],dn=[],k;
  for(k=3;k<=96;k++){var B=lum(rgb(h,100,k)),c=(Math.max(B,T)+.05)/(Math.min(B,T)+.05);if(c>=4.5)(k>33?up:dn).push(k)}
  up=up.slice(0,Math.ceil(up.length/2));dn=dn.slice(Math.floor(dn.length/2));
  var pool=up.length?(dn.length&&Math.random()<.3?dn:up):dn,l=pool[Math.floor(Math.random()*pool.length)];
- b.style.setProperty("--c","hsl("+Math.round(h)+",100%,"+l+"%)");b.style.setProperty("--t","hsl("+Math.round(h)+",100%,33%)")})}
-function r(){document.documentElement.classList.toggle("s",location.hash==="#shop");scrollTo(0,0)}
-addEventListener("hashchange",r);r();grid();
-fetch("drops.json",{cache:"no-store"}).then(function(x){return x.json()}).then(function(j){drops=j.drops||[];grid()}).catch(function(){});
+ b.style.setProperty("--c","hsl("+Math.round(h)+",100%,"+l+"%)");b.style.setProperty("--t","hsl("+Math.round(h)+",100%,33%)")}
+function paint(){document.querySelectorAll(".b").forEach(color)}
+function r(){document.documentElement.classList.toggle("s",location.hash==="#shop");document.documentElement.classList.toggle("u",location.hash==="#audio");scrollTo(0,0)}
+addEventListener("hashchange",r);r();paint();
+
+function scTitle(f,h){function go(){var w=SC.Widget(f);w.bind(SC.Widget.Events.READY,function(){w.getCurrentSound(function(s){if(s&&s.title)h.textContent=s.title})})}
+ if(window.SC)return go();var sc=document.querySelector("script[data-sc]");if(!sc){sc=document.createElement("script");sc.src="https://w.soundcloud.com/player/api.js";sc.setAttribute("data-sc","1");document.head.appendChild(sc)}sc.addEventListener("load",go)}
+function audio(t){var A=$("au");A.innerHTML="";t.forEach(function(x){var c=mk("div","ac");var h=mk("h3","",x.title||(x.soundcloud||"").split("/").pop().replace(/[-_]+/g," "));c.appendChild(h);
+ var sc=/^https:\/\/(on\.)?soundcloud\.com\//.test(x.soundcloud||"");
+ if(sc){var f=document.createElement("iframe");f.src="https://w.soundcloud.com/player/?url="+encodeURIComponent(x.soundcloud)+"&visual=false&show_comments=false";f.title="SoundCloud player";f.loading="lazy";c.appendChild(f);scTitle(f,h)}else c.appendChild(mk("div","ph","SoundCloud player goes here"));
+ var ok=/^https:\/\//.test(x.download||""),d=mk(ok?"a":"span","dl"+(ok?"":" off"),ok?"Download WAV":"Download WAV (soon)");if(ok){d.href=x.download;d.rel="noopener"}
+ c.appendChild(d);A.appendChild(c)})}
+fetch("audio.json",{cache:"no-store"}).then(function(x){return x.json()}).then(function(j){audio(j.tracks||[])}).catch(function(){});
 setInterval(paint,3000);
 var w="KARADI.",i=0,el=$("l");
 setInterval(function(){i=(i+1)%w.length;el.textContent=w[i]},480);
