@@ -80,7 +80,7 @@ addEventListener("hashchange",r);r();paint();
 function audio(t){var A=$("au");A.innerHTML="";t.forEach(function(x){var c=mk("div","ac");var u=(x.soundcloud||"").split("?")[0];if(x.title)c.appendChild(mk("h3","",x.title));
  var sc=/^https:\/\/(on\.)?soundcloud\.com\//.test(x.soundcloud||"");
  if(sc){var f=document.createElement("iframe");f.src="https://w.soundcloud.com/player/?url="+encodeURIComponent(u)+"&visual=false&show_comments=false";f.title="SoundCloud player";f.loading="lazy";c.appendChild(f)}else c.appendChild(mk("div","ph","SoundCloud player goes here"));
- var ok=/^https:\/\//.test(x.download||""),d=mk(ok?"a":"span","dl"+(ok?"":" off"),ok?"Download WAV":"Download WAV (soon)");if(ok){d.href=x.download;d.rel="noopener"}
+ var ok=/^https:\/\//.test(x.download||""),d=mk(ok?"a":"span","dl"+(ok?"":" off"),ok?"Download WAV":"Download WAV (soon)");if(ok){d.href=x.download;d.target="_blank";d.rel="noopener"}
  c.appendChild(d);A.appendChild(c)})}
 fetch("audio.json",{cache:"no-store"}).then(function(x){return x.json()}).then(function(j){audio(j.tracks||[])}).catch(function(){});
 setInterval(paint,3000);
